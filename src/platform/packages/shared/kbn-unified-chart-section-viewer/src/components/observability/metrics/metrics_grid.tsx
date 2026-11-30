@@ -20,6 +20,7 @@ import {
   type MetricsGridSettings,
 } from '@kbn/discover-utils';
 import { getFieldSearchMatchingHighlight } from '@kbn/field-utils';
+import type { Action } from '@kbn/ui-actions-plugin/public';
 import { stableStringify } from '@kbn/std';
 import type { Dimension, UnifiedMetricsGridProps, ParsedMetricItem } from '../../../types';
 import type { ChartSize } from '../../chart';
@@ -47,6 +48,7 @@ import { useChartLayers } from '../../chart/hooks/use_chart_layers';
 import { useMetricsExperienceState } from './context/metrics_experience_state_provider';
 
 const EMPTY_APPLICABLE_DIMENSIONS: Dimension[] = [];
+const EMPTY_EXTRA_CHART_ACTIONS: Action[] = [];
 
 const useStableApplicableDimensions = (
   dimensions: Dimension[],
@@ -72,13 +74,6 @@ const useStableApplicableDimensions = (
     return value;
   }, [dimensions, dimensionFields]);
 };
-
-const METRICS_QUICK_ACTION_IDS: QuickActionIds = [
-  ACTION_EXPLORE_IN_DISCOVER_TAB,
-  ACTION_INSPECT_PANEL,
-  ACTION_VIEW_DETAILS,
-  ACTION_COPY_TO_DASHBOARD,
-];
 
 export type MetricsGridProps = Pick<
   UnifiedMetricsGridProps,
@@ -484,6 +479,27 @@ const ChartItem = React.memo(
       [index, esqlQuery, metricItem, onViewDetails]
     );
 
+    const extraChartActions = useMemo(
+      () =>
+        actions.getExtraChartActions?.(metricItem.metricName, getMetricUniqueKey(metricItem)) ??
+        EMPTY_EXTRA_CHART_ACTIONS,
+      [actions, metricItem]
+    );
+
+    // The grid's own quick actions, then the host's first one, so a host action is one click away
+    // on the panel instead of behind the overflow menu. `QuickActionIds` is a fixed tuple, so only
+    // the first host action is promoted; the rest stay in the overflow menu.
+    const quickActionIds = useMemo<QuickActionIds>(
+      () => [
+        ACTION_EXPLORE_IN_DISCOVER_TAB,
+        ACTION_INSPECT_PANEL,
+        ACTION_VIEW_DETAILS,
+        ACTION_COPY_TO_DASHBOARD,
+        extraChartActions[0]?.id,
+      ],
+      [extraChartActions]
+    );
+
     const titleHighlight = useMemo(() => {
       if (!searchTerm?.trim()) {
         return undefined;
@@ -523,7 +539,8 @@ const ChartItem = React.memo(
           syncTooltips={false}
           titleHighlight={titleHighlight}
           extraDisabledActions={[ACTION_OPEN_IN_DISCOVER]}
-          quickActionIds={METRICS_QUICK_ACTION_IDS}
+          quickActionIds={quickActionIds}
+          extraActions={extraChartActions}
           userMessages={userMessages}
           profileId={profileId}
         />

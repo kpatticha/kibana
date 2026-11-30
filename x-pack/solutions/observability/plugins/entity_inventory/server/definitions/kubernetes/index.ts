@@ -6,9 +6,19 @@
  */
 
 import type { RegistrableEntityDefinition } from '@kbn/entity-store/server';
+import { k8sDaemonSetDefinition } from './k8s_daemonset';
 import { k8sDeploymentDefinition } from './k8s_deployment';
+import { k8sNamespaceDefinition } from './k8s_namespace';
+import { k8sNodeDefinition } from './k8s_node';
+import { k8sPodDefinition } from './k8s_pod';
+import { k8sStatefulSetDefinition } from './k8s_statefulset';
 
 /** The Kubernetes definitions this plugin registers. */
 export const KUBERNETES_DEFINITIONS: readonly RegistrableEntityDefinition[] = [
   k8sDeploymentDefinition,
+  k8sPodDefinition,
+  k8sNodeDefinition,
+  k8sNamespaceDefinition,
+  k8sDaemonSetDefinition,
+  k8sStatefulSetDefinition,
 ];

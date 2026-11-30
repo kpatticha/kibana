@@ -28,12 +28,20 @@ import { DEFAULT_PAGE_SIZE, NO_PREFERENCES } from './use_entity_table_state';
 jest.setTimeout(30_000);
 
 /** The grid with the preferences kept in state, as `EntityTable` keeps them. */
-const StatefulEntityDataGrid = (
-  props: Omit<EntityDataGridProps, 'preferences' | 'onPreferencesChange'>
-) => {
+const StatefulEntityDataGrid = ({
+  onRowClick = () => {},
+  ...props
+}: Omit<EntityDataGridProps, 'preferences' | 'onPreferencesChange' | 'onRowClick'> & {
+  onRowClick?: EntityDataGridProps['onRowClick'];
+}) => {
   const [preferences, setPreferences] = useState<EntityTablePreferences>(NO_PREFERENCES);
   return (
-    <EntityDataGrid {...props} preferences={preferences} onPreferencesChange={setPreferences} />
+    <EntityDataGrid
+      {...props}
+      preferences={preferences}
+      onPreferencesChange={setPreferences}
+      onRowClick={onRowClick}
+    />
   );
 };
 
@@ -125,7 +133,8 @@ const WIDGET_LIST: ListResponse = {
 
 const renderWidgetTable = (
   preferences: EntityTablePreferences = NO_PREFERENCES,
-  list: ListResponse = WIDGET_LIST
+  list: ListResponse = WIDGET_LIST,
+  onRowClick: EntityDataGridProps['onRowClick'] = jest.fn()
 ) => {
   const services = createAppServicesMock();
   jest
@@ -141,16 +150,20 @@ const renderWidgetTable = (
           list={list}
           preferences={preferences}
           onPreferencesChange={jest.fn()}
+          onRowClick={onRowClick}
         />
       </KibanaContextProvider>
     </I18nProvider>
   );
 };
 
+const DETAILS_CONTROL_COLUMN_ID = 'entityDetails';
+
+/** The data columns, without the leading control column that holds the details button. */
 const getHeaderIds = () =>
-  Array.from(document.querySelectorAll('[data-test-subj^="dataGridHeaderCell-"]')).map((cell) =>
-    cell.getAttribute('data-test-subj')?.replace('dataGridHeaderCell-', '')
-  );
+  Array.from(document.querySelectorAll('[data-test-subj^="dataGridHeaderCell-"]'))
+    .map((cell) => cell.getAttribute('data-test-subj')?.replace('dataGridHeaderCell-', ''))
+    .filter((id) => id !== DETAILS_CONTROL_COLUMN_ID);
 
 const getCell = (rowIndex: number, columnId: string) => {
   const cell = document.querySelector(
@@ -173,6 +186,15 @@ describe('EntityDataGrid', () => {
       renderWidgetTable();
 
       expect(getHeaderIds()).toEqual(['widget.name', 'widget.size', 'last_seen']);
+    });
+
+    it('calls onRowClick with the row behind the details button', () => {
+      const onRowClick = jest.fn();
+      renderWidgetTable(NO_PREFERENCES, WIDGET_LIST, onRowClick);
+
+      fireEvent.click(screen.getAllByTestId('entityInventoryOpenFlyout')[0]);
+
+      expect(onRowClick).toHaveBeenCalledWith(WIDGET_LIST.rows[0]);
     });
 
     it('labels every column by its name', () => {

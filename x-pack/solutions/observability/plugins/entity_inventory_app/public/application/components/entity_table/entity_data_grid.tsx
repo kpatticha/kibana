@@ -9,13 +9,15 @@ import React, { useCallback, useMemo } from 'react';
 import type {
   EuiDataGridColumn,
   EuiDataGridCellValueElementProps,
+  EuiDataGridControlColumn,
   EuiDataGridStyle,
   EuiDataGridToolBarVisibilityOptions,
 } from '@elastic/eui';
-import { EuiButtonEmpty, EuiDataGrid, EuiPanel } from '@elastic/eui';
+import { EuiButtonEmpty, EuiButtonIcon, EuiDataGrid, EuiPanel, EuiToolTip } from '@elastic/eui';
 import { getEbtProps } from '@kbn/ebt-click';
 import { UI_SETTINGS } from '@kbn/data-service';
 import type {
+  InventoryRow,
   InventoryType,
   ListResponse,
   OutputColumnKind,
@@ -27,6 +29,7 @@ import {
 import { useKibana } from '../../../hooks/use_kibana';
 import { sortEntityRows } from '../../utils/sort_entity_rows';
 import { EntityCell } from './entity_table_cells';
+import { OPEN_FLYOUT_LABEL } from '../entity_flyout/translations';
 import { RESET_TO_DEFAULT_LABEL, getTableAriaLabel } from './translations';
 import type { EntityTablePreferences } from './use_entity_table_state';
 import { PAGE_SIZE_OPTIONS, useEntityTableState } from './use_entity_table_state';
@@ -40,6 +43,9 @@ const GRID_STYLE: EuiDataGridStyle = {
   cellPadding: 'm',
 };
 
+/** Just the expand button, which EUI renders centred. */
+const DETAILS_CONTROL_COLUMN_WIDTH = 40;
+
 /** Wide enough for the full timestamp, which the grid would otherwise truncate. */
 const LAST_SEEN_COLUMN_WIDTH = 230;
 
@@ -52,6 +58,8 @@ export interface EntityDataGridProps {
   /** The column, sort and page size choices; the caller keeps them while the table is unmounted. */
   preferences: EntityTablePreferences;
   onPreferencesChange: (preferences: EntityTablePreferences) => void;
+  /** Called with the row behind the clicked details button; the caller owns the flyout. */
+  onRowClick: (row: InventoryRow) => void;
 }
 
 /**
@@ -64,6 +72,7 @@ export const EntityDataGrid = ({
   list,
   preferences,
   onPreferencesChange,
+  onRowClick,
 }: EntityDataGridProps) => {
   const {
     services: { uiSettings },
@@ -139,6 +148,37 @@ export const EntityDataGrid = ({
     [sortedRows, columnKinds, dateFormat]
   );
 
+  const leadingControlColumns = useMemo<EuiDataGridControlColumn[]>(
+    () => [
+      {
+        id: 'entityDetails',
+        width: DETAILS_CONTROL_COLUMN_WIDTH,
+        headerCellRender: () => null,
+        rowCellRender: ({ rowIndex }) => {
+          const row = sortedRows[rowIndex];
+          return row ? (
+            <EuiToolTip content={OPEN_FLYOUT_LABEL} disableScreenReaderOutput>
+              <EuiButtonIcon
+                size="xs"
+                iconType="maximize"
+                color="text"
+                aria-label={OPEN_FLYOUT_LABEL}
+                data-test-subj="entityInventoryOpenFlyout"
+                onClick={() => onRowClick(row)}
+                {...getEbtProps({
+                  action: ENTITY_INVENTORY_EBT_ACTIONS.OPEN_ENTITY_FLYOUT,
+                  element: ENTITY_INVENTORY_EBT_ELEMENTS.ENTITY_TABLE,
+                  detail: type,
+                })}
+              />
+            </EuiToolTip>
+          ) : null;
+        },
+      },
+    ],
+    [sortedRows, onRowClick, type]
+  );
+
   const toolbarVisibility = useMemo<EuiDataGridToolBarVisibilityOptions>(
     () => ({
       showColumnSelector: { allowHide: true, allowReorder: true },
@@ -179,6 +219,7 @@ export const EntityDataGrid = ({
         aria-label={getTableAriaLabel(typeName)}
         columns={columns}
         columnVisibility={{ visibleColumns: knownVisibleColumns, setVisibleColumns }}
+        leadingControlColumns={leadingControlColumns}
         gridStyle={GRID_STYLE}
         rowCount={sortedRows.length}
         renderCellValue={renderCellValue}

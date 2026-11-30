@@ -6,9 +6,14 @@
  */
 
 import type { PanelOpenerChildDefinition } from '@kbn/core-chrome-browser';
+import type { DataPublicPluginStart } from '@kbn/data-plugin/public';
 import type { DataViewsPublicPluginStart } from '@kbn/data-views-plugin/public';
+import type { FieldFormatsStart } from '@kbn/field-formats-plugin/public';
+import type { FieldsMetadataPublicStart } from '@kbn/fields-metadata-plugin/public';
+import type { LensPublicStart } from '@kbn/lens-plugin/public';
 import type { ObservabilitySharedPluginStart } from '@kbn/observability-shared-plugin/public';
 import type { SharePluginStart } from '@kbn/share-plugin/public';
+import type { UiActionsStart } from '@kbn/ui-actions-plugin/public';
 import type { UnifiedSearchPublicPluginStart } from '@kbn/unified-search-plugin/public';
 
 export type EntityInventoryEntityCategory = 'all' | 'hosts' | 'kubernetes';
@@ -22,9 +27,14 @@ export interface EntityInventoryAppPublicConfig {
 export interface EntityInventoryAppSetupDependencies {}
 
 export interface EntityInventoryAppStartDependencies {
+  data: DataPublicPluginStart;
   dataViews: DataViewsPublicPluginStart;
+  fieldFormats: FieldFormatsStart;
+  fieldsMetadata: FieldsMetadataPublicStart;
+  lens: LensPublicStart;
   observabilityShared: ObservabilitySharedPluginStart;
   share: SharePluginStart;
+  uiActions: UiActionsStart;
   unifiedSearch: UnifiedSearchPublicPluginStart;
 }
 

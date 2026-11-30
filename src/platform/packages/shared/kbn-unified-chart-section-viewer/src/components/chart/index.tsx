@@ -57,6 +57,7 @@ export const Chart = ({
   syncTooltips,
   extraDisabledActions,
   quickActionIds,
+  extraActions,
   isLoading = false,
   error,
   userMessages,
@@ -120,6 +121,7 @@ export const Chart = ({
             syncTooltips={syncTooltips}
             extraDisabledActions={extraDisabledActions}
             quickActionIds={quickActionIds}
+            extraActions={extraActions}
           />
           {isSaveModalVisible && (
             <SaveModalComponent

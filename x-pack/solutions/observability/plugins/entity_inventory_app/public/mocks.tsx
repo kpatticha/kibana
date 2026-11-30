@@ -9,11 +9,16 @@ import React from 'react';
 import type { History } from 'history';
 import { MockAppHeaderProvider } from '@kbn/app-header/mocks';
 import { coreMock } from '@kbn/core/public/mocks';
+import { dataPluginMock } from '@kbn/data-plugin/public/mocks';
 import { dataViewPluginMocks } from '@kbn/data-views-plugin/public/mocks';
+import { fieldFormatsServiceMock } from '@kbn/field-formats-plugin/public/mocks';
+import { fieldsMetadataPluginPublicMock } from '@kbn/fields-metadata-plugin/public/mocks';
+import { lensPluginMock } from '@kbn/lens-plugin/public/mocks';
 import { KibanaContextProvider } from '@kbn/kibana-react-plugin/public';
 import type { ObservabilitySharedPluginStart } from '@kbn/observability-shared-plugin/public';
 import { Router } from '@kbn/shared-ux-router';
 import { sharePluginMock } from '@kbn/share-plugin/public/mocks';
+import { uiActionsPluginMock } from '@kbn/ui-actions-plugin/public/mocks';
 import { unifiedSearchPluginMock } from '@kbn/unified-search-plugin/public/mocks';
 import type { StartServices } from './hooks/use_kibana';
 import { createFixtureEntityInventoryApiClient } from './__fixtures__/inventory_client';
@@ -38,9 +43,14 @@ export const createStartDependenciesMock = (): EntityInventoryAppStartDependenci
   } as unknown as ObservabilitySharedPluginStart;
 
   return {
+    data: dataPluginMock.createStartContract(),
     dataViews: dataViewPluginMocks.createStartContract(),
+    fieldFormats: fieldFormatsServiceMock.createStartContract(),
+    fieldsMetadata: fieldsMetadataPluginPublicMock.createStartContract(),
+    lens: lensPluginMock.createStartContract(),
     observabilityShared,
     share: sharePluginMock.createStartContract(),
+    uiActions: uiActionsPluginMock.createStartContract(),
     unifiedSearch,
   };
 };

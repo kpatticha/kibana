@@ -10,6 +10,7 @@ import React, { useCallback, useMemo } from 'react';
 import { useEuiTheme } from '@elastic/eui';
 import { css } from '@emotion/react';
 import { ACTION_INSPECT_PANEL, EmbeddableRendererContext } from '@kbn/embeddable-plugin/public';
+import type { Action } from '@kbn/ui-actions-plugin/public';
 import type { QuickActionIds } from '@kbn/embeddable-plugin/public';
 import { getRepresentativeQuery, EMPTY_KQL_QUERY } from '@kbn/lens-common';
 import type { LensProps } from './hooks/use_lens_props';
@@ -35,7 +36,11 @@ export type LensWrapperProps = {
   disabledActions?: string[];
   extraDisabledActions?: string[];
   quickActionIds?: QuickActionIds;
+  /** Host-supplied panel actions, shown after the grid's own ones. */
+  extraActions?: Action[];
 } & Pick<UnifiedMetricsGridProps, 'services' | 'onBrushEnd' | 'onFilter'>;
+
+const EMPTY_EXTRA_ACTIONS: Action[] = [];
 
 export const DEFAULT_DISABLED_ACTIONS = [
   'ACTION_CUSTOMIZE_PANEL',
@@ -58,6 +63,7 @@ export function LensWrapper({
   syncCursor,
   extraDisabledActions = [],
   quickActionIds,
+  extraActions = EMPTY_EXTRA_ACTIONS,
 }: LensWrapperProps) {
   const { euiTheme } = useEuiTheme();
 
@@ -128,13 +134,18 @@ export function LensWrapper({
     ]
   );
 
-  const extraActions = useLensExtraActions({
+  const builtInExtraActions = useLensExtraActions({
     copyToDashboard: onCopyToDashboard ? { onClick: onCopyToDashboard } : undefined,
     viewDetails: onViewDetails ? { onClick: onViewDetails } : undefined,
     exploreInDiscoverTab: onExploreInDiscoverTab
       ? { onClick: handleExploreInDiscoverTab }
       : undefined,
   });
+
+  const allExtraActions = useMemo(
+    () => [...builtInExtraActions, ...extraActions],
+    [builtInExtraActions, extraActions]
+  );
 
   const disabledActions = [...DEFAULT_DISABLED_ACTIONS, ...extraDisabledActions];
 
@@ -155,7 +166,7 @@ export function LensWrapper({
           {...lensProps}
           title={lensProps.attributes.title}
           titleHighlight={titleHighlight}
-          extraActions={extraActions}
+          extraActions={allExtraActions}
           abortController={abortController}
           disabledActions={disabledActions}
           withDefaultActions

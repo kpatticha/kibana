@@ -11,10 +11,15 @@
     "server": true,
     "configPath": ["xpack", "entityInventoryApp"],
     "requiredPlugins": [
+      "data",
       "dataViews",
       "entityInventory",
+      "fieldFormats",
+      "fieldsMetadata",
+      "lens",
       "observabilityShared",
       "share",
+      "uiActions",
       "unifiedSearch"
     ],
     "optionalPlugins": [],

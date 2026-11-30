@@ -7,11 +7,13 @@
  * License v3.0 only", or the "Server Side Public License, v 1".
  */
 
+import type React from 'react';
 import type { AggregateQuery, Query, TimeRange } from '@kbn/es-query';
 import type { ChartSectionProps } from '@kbn/unified-histogram/types';
 import type { MappingTimeSeriesMetricType } from '@elastic/elasticsearch/lib/api/types';
 import type { ES_FIELD_TYPES } from '@kbn/field-types';
 import type { DataTableRecord, MetricsGridSettings, MetricsGridSort } from '@kbn/discover-utils';
+import type { Action } from '@kbn/ui-actions-plugin/public';
 import type { ValuesType } from 'utility-types';
 import type { ExternalServices } from './context/external_services';
 import type { METRICS_SORT_BY, METRICS_SORT_DIRECTION } from './common/constants';
@@ -28,6 +30,11 @@ interface ChartSectionActions {
    * Opens or updates the document flyout, as Discover's context awareness toolkit does.
    */
   setExpandedDoc?: (record?: DataTableRecord, options?: { initialTabId?: string }) => void;
+  /**
+   * Extra Lens panel actions the host adds to every chart, built from the metric's name and its
+   * unique key (`<indexName>::<metricName>`). They are appended to the chart's quick-action row.
+   */
+  getExtraChartActions?: (metricName: string, metricUniqueKey: string) => Action[];
 }
 
 export interface UnifiedMetricsGridProps extends ChartSectionProps {
@@ -80,6 +87,18 @@ export interface UnifiedMetricsGridProps extends ChartSectionProps {
    * Loads the list of recently explored metrics, falls back to A->Z.
    */
   getRecentlyExploredMetrics?: () => readonly string[];
+  /**
+   * Rendered inside the grid, between the toolbar and the charts, for a host section such as
+   * pinned metrics.
+   */
+  renderBeforeCharts?: () => React.ReactNode;
+  /** Renders the grid without its toolbar: no search box, dimension selector, sort or settings. */
+  hideToolbar?: boolean;
+  /**
+   * When set, only the metrics whose unique key (`<indexName>::<metricName>`) is listed are shown.
+   * Used by a host that splits one source's metrics across several grids.
+   */
+  metricKeysFilter?: readonly string[];
   /**
    * Records a metric as recently explored (host persists it), keyed by `getMetricUniqueKey`.
    * Called when the user interacts with a metric chart. Recorded on click action, hover is ignored.

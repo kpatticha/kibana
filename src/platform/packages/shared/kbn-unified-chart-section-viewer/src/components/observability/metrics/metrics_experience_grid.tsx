@@ -7,7 +7,7 @@
  * License v3.0 only", or the "Server Side Public License, v 1".
  */
 
-import React, { useCallback, useEffect } from 'react';
+import React, { useCallback, useEffect, useMemo } from 'react';
 import { keys } from '@elastic/eui';
 import { usePerformanceContext } from '@kbn/ebt-tools/react';
 import { i18n } from '@kbn/i18n';
@@ -32,6 +32,7 @@ import {
   useResetPageOnDimensionsChange,
 } from './hooks';
 import { isSuppressedFetchError } from '../../chart/utils/is_suppressed_fetch_error';
+import { getMetricUniqueKey } from '../../../common/utils';
 
 export const MetricsExperienceGrid = ({
   renderToggleActions,
@@ -48,6 +49,9 @@ export const MetricsExperienceGrid = ({
   breakdownField,
   onBreakdownFieldChange,
   setBreakdownFieldNames,
+  metricKeysFilter,
+  hideToolbar = false,
+  renderBeforeCharts,
 }: UnifiedMetricsGridProps) => {
   const {
     searchTerm,
@@ -90,8 +94,18 @@ export const MetricsExperienceGrid = ({
     profileId,
   });
 
+  const selectedMetricItems = useMemo(
+    () =>
+      metricKeysFilter
+        ? metricItems.filter((metricItem) =>
+            metricKeysFilter.includes(getMetricUniqueKey(metricItem))
+          )
+        : metricItems,
+    [metricItems, metricKeysFilter]
+  );
+
   const { filteredMetricItems } = useMetricFieldsFilter({
-    metricItems,
+    metricItems: selectedMetricItems,
     searchTerm,
   });
 
@@ -209,17 +223,22 @@ export const MetricsExperienceGrid = ({
       <ChartsGrid
         id="metricsExperienceGrid"
         toolbarCss={chartToolbarCss}
-        toolbar={{
-          toggleActions,
-          leftSide: leftSideActions,
-          rightSide: rightSideActions,
-          additionalControls: { prependRight: searchInput },
-        }}
+        toolbar={
+          hideToolbar
+            ? undefined
+            : {
+                toggleActions,
+                leftSide: leftSideActions,
+                rightSide: rightSideActions,
+                additionalControls: { prependRight: searchInput },
+              }
+        }
         toolbarWrapAt={isFullscreen ? 'l' : 'xl'}
         isComponentVisible={isComponentVisible}
         isFullscreen={isFullscreen}
         onKeyDown={onKeyDown}
       >
+        {renderBeforeCharts?.()}
         <MetricsExperienceGridContent
           metricItems={sortedMetricItems}
           activeDimensions={activeDimensions}

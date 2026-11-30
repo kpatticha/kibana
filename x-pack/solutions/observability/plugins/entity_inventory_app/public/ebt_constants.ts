@@ -13,6 +13,8 @@ export const ENTITY_INVENTORY_EBT_ACTIONS = {
   RETRY_LOAD: 'retryLoad',
   /** User restores the table's default columns and sort. */
   RESET_TABLE: 'resetTable',
+  /** User opens the detail flyout of one entity from its row. */
+  OPEN_ENTITY_FLYOUT: 'openEntityFlyout',
   /** Developer opens or closes the performance overlay flyout (feature-flagged). */
   TOGGLE_PERFORMANCE_OVERLAY: 'togglePerformanceOverlay',
   /** Developer clears the recorded API calls of the performance overlay. */

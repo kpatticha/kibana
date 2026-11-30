@@ -5,13 +5,14 @@
  * 2.0.
  */
 
-import React from 'react';
+import React, { useCallback, useState } from 'react';
 import { EuiFlexGroup, EuiFlexItem, EuiProgress } from '@elastic/eui';
-import type { InventoryType } from '@kbn/entity-inventory-plugin/common';
+import type { InventoryRow, InventoryType } from '@kbn/entity-inventory-plugin/common';
 import { useEntityTablePreferences } from '../../context/entity_table_preferences_context';
 import type { EntityListResult } from '../../hooks/use_entity_list';
 import { listSourceProblems } from '../../utils/list_source_problems';
 import { TableSkeleton } from '../table_skeleton/table_skeleton';
+import { EntityFlyout } from '../entity_flyout/entity_flyout';
 import { EntityDataGrid } from './entity_data_grid';
 import { EntityTableEmpty, EntityTableLoadError } from '../entity_states/entity_states';
 import { LOADING_ENTITIES_LABEL } from '../entity_states/translations';
@@ -25,6 +26,8 @@ export const EntityTable = ({ entityType, listResult }: EntityTableProps) => {
   const { type, name } = entityType;
   const { data: list, loading, error, refresh } = listResult;
   const { preferences, onPreferencesChange } = useEntityTablePreferences(type);
+  const [expandedRow, setExpandedRow] = useState<InventoryRow | undefined>();
+  const closeFlyout = useCallback(() => setExpandedRow(undefined), []);
 
   if (error && !loading) {
     return <EntityTableLoadError ebtDetail={type} message={error.message} onRetry={refresh} />;
@@ -58,9 +61,13 @@ export const EntityTable = ({ entityType, listResult }: EntityTableProps) => {
             list={list}
             preferences={preferences}
             onPreferencesChange={onPreferencesChange}
+            onRowClick={setExpandedRow}
           />
         )}
       </EuiFlexItem>
+      {expandedRow && (
+        <EntityFlyout entityType={entityType} row={expandedRow} list={list} onClose={closeFlyout} />
+      )}
     </EuiFlexGroup>
   );
 };
